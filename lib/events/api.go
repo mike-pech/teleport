@@ -114,7 +114,7 @@ const (
 	SessionStartTime = "session_start"
 
 	// SessionRecordingType is the type of session recording.
-	// Possible values are node (default), proxy, node-sync, proxy-sync, or off.
+	// Possible values are node (default), proxy, node-sync, proxy-sync, proxy-pipe or off.
 	SessionRecordingType = "session_recording"
 
 	// SessionEndTime is the timestamp at which the session ended.

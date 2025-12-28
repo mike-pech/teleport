@@ -30,12 +30,12 @@ import (
 
 // IsRecordAtProxy returns true if recording is sync or async at proxy.
 func IsRecordAtProxy(mode string) bool {
-	return mode == types.RecordAtProxy || mode == types.RecordAtProxySync
+	return mode == types.RecordAtProxy || mode == types.RecordAtProxySync || mode == types.RecordProxyPipe
 }
 
 // IsRecordSync returns true if recording is sync for proxy or node.
 func IsRecordSync(mode string) bool {
-	return mode == types.RecordAtProxySync || mode == types.RecordAtNodeSync
+	return mode == types.RecordAtProxySync || mode == types.RecordAtNodeSync || mode == types.RecordProxyPipe
 }
 
 // UnmarshalSessionRecordingConfig unmarshals the SessionRecordingConfig resource from JSON.

@@ -1372,10 +1372,14 @@ const (
 	// RecordAtProxySync enables the recording proxy which intercepts and records
 	// all sessions, streams the records synchronously
 	RecordAtProxySync = "proxy-sync"
+
+	// RecordProxyPipe enables the proxy as pipe for streaming recrodings
+	// from the node to the auth server as suggested in the Issue #61258
+	RecordProxyPipe = "proxy-pipe"
 )
 
 // SessionRecordingModes lists all possible session recording modes.
-var SessionRecordingModes = []string{RecordAtNode, RecordAtProxy, RecordOff, RecordAtNodeSync, RecordAtProxySync}
+var SessionRecordingModes = []string{RecordAtNode, RecordAtProxy, RecordProxyPipe, RecordOff, RecordAtNodeSync, RecordAtProxySync}
 
 // TunnelType is the type of tunnel.
 type TunnelType string
