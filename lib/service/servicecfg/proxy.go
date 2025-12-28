@@ -167,6 +167,10 @@ type ProxyConfig struct {
 	// QUIC connections and will use QUIC to connect to peer proxies that
 	// advertise support for it.
 	QUICProxyPeering bool
+
+	// Enables Proxy session recording buffering for async upload to Auth
+	// in ProxyPipe session recording mode
+	ProxyPipeAudit bool
 }
 
 // WebPublicAddr returns the address for the web endpoint on this proxy that

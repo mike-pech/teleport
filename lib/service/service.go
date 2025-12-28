@@ -4392,6 +4392,22 @@ func (process *TeleportProcess) initProxy() error {
 	return nil
 }
 
+// initProxyUploadHandler initializes the proxy server's upload handler to store received session
+// recordings locally on proxy server's disk.
+func initProxyUploadHandler(ctx context.Context, dataDir string) (events.MultipartHandler, error) {
+	recordsDir := filepath.Join(dataDir, events.RecordsDir)
+	if err := os.MkdirAll(recordsDir, teleport.SharedDirMode); err != nil {
+		return nil, trace.ConvertSystemError(err)
+	}
+	handler, err := filesessions.NewHandler(filesessions.Config{
+		Directory: recordsDir,
+	})
+	if err != nil {
+		return nil, trace.Wrap(err)
+	}
+	return handler, nil
+}
+
 type proxyListeners struct {
 	mux    *multiplexer.Mux
 	sshMux *multiplexer.Mux
@@ -4822,6 +4838,18 @@ func (process *TeleportProcess) initProxyEndpoint(conn *Connector) error {
 
 	logger := process.logger.With(teleport.ComponentKey, teleport.Component(teleport.ComponentReverseTunnelServer, process.id))
 
+	var streamer events.Streamer
+	if cfg.Proxy.ProxyPipeAudit {
+		uploadHandler, err := initProxyUploadHandler(process.ExitContext(), filepath.Join(cfg.DataDir, teleport.LogsDir))
+		streamer, err = events.NewProtoStreamer(events.ProtoStreamerConfig{
+			Uploader: uploadHandler,
+		})
+		if err != nil {
+			return trace.Wrap(err)
+		}
+	} else {
+		streamer = conn.Client
+	}
 	// asyncEmitter makes sure that sessions do not block
 	// in case if connections are slow
 	asyncEmitter, err := process.NewAsyncEmitter(conn.Client)
@@ -4830,7 +4858,7 @@ func (process *TeleportProcess) initProxyEndpoint(conn *Connector) error {
 	}
 	streamEmitter := &events.StreamerAndEmitter{
 		Emitter:  asyncEmitter,
-		Streamer: conn.Client,
+		Streamer: streamer,
 	}
 
 	lockWatcher, err := services.NewLockWatcher(process.ExitContext(), services.LockWatcherConfig{
@@ -5166,6 +5194,7 @@ func (process *TeleportProcess) initProxyEndpoint(conn *Connector) error {
 				PROXYSigner:             proxySigner,
 				EICEDialer:              awsoidc.DialInstance,
 				EICESigner:              awsoidc.GenerateAndUploadKey,
+				Streamer:                events.NewReportingStreamer(streamer, process.Config.Testing.UploadEventsC),
 			})
 		if err != nil {
 			return trace.Wrap(err)
@@ -5490,6 +5519,7 @@ func (process *TeleportProcess) initProxyEndpoint(conn *Connector) error {
 				}
 				return pool, nil
 			},
+			Streamer: events.NewReportingStreamer(streamer, process.Config.Testing.UploadEventsC),
 		})
 		if err != nil {
 			return trace.Wrap(err)

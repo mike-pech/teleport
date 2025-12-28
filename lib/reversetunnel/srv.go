@@ -130,6 +130,9 @@ type server struct {
 
 	// gitKeyManager manages keys for git proxies.
 	gitKeyManager *git.KeyManager
+
+	// Streamer is used to create continuous session related streams
+	streamer events.Streamer
 }
 
 // EICESigner is a function that is used to obatin an [ssh.Signer] for an EICE instance. The
@@ -240,6 +243,10 @@ type Config struct {
 	EICEDialer EICEDialer
 	// EICESigner is used to generate and upload credentials to an EICE instance.
 	EICESigner EICESigner
+
+	// Streamer is events sessionstreamer, used to create continuous
+	// session related streams
+	Streamer events.Streamer
 }
 
 // CheckAndSetDefaults checks parameters and sets default values
@@ -306,6 +313,9 @@ func (cfg *Config) CheckAndSetDefaults() error {
 	if cfg.EICESigner == nil {
 		return trace.BadParameter("missing parameter EICESigner")
 	}
+	if cfg.Streamer == nil {
+		cfg.Streamer = events.NewDiscardStreamer()
+	}
 	return nil
 }
 
@@ -366,6 +376,7 @@ func NewServer(cfg Config) (reversetunnelclient.Server, error) {
 		offlineThreshold:     offlineThreshold,
 		proxySigner:          cfg.PROXYSigner,
 		gitKeyManager:        gitKeyManager,
+		streamer:             cfg.Streamer,
 	}
 
 	srv.localCluster, err = newLocalCluster(srv, cfg.ClusterName, cfg.LocalAuthAddresses)

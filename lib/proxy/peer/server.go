@@ -36,6 +36,7 @@ import (
 	"github.com/gravitational/teleport/api/client/proto"
 	"github.com/gravitational/teleport/api/metadata"
 	"github.com/gravitational/teleport/api/utils/grpc/interceptors"
+	"github.com/gravitational/teleport/lib/events"
 	peerdial "github.com/gravitational/teleport/lib/proxy/peer/dial"
 	"github.com/gravitational/teleport/lib/proxy/peer/internal"
 	"github.com/gravitational/teleport/lib/utils"
@@ -58,6 +59,10 @@ type ServerConfig struct {
 	// service is a custom ProxyServiceServer
 	// configurable for testing purposes.
 	service proto.ProxyServiceServer
+
+	// Streamer is events sessionstreamer, used to create continuous
+	// session related streams
+	Streamer events.Streamer
 }
 
 // checkAndSetDefaults checks and sets default values
@@ -80,6 +85,9 @@ func (c *ServerConfig) checkAndSetDefaults() error {
 	if c.GetClientCAs == nil {
 		return trace.BadParameter("missing GetClientCAs")
 	}
+	if c.Streamer == nil {
+		c.Streamer = events.NewDiscardStreamer()
+	}
 
 	if c.service == nil {
 		c.service = &proxyService{
@@ -93,9 +101,10 @@ func (c *ServerConfig) checkAndSetDefaults() error {
 
 // Server is a proxy service server using grpc and tls.
 type Server struct {
-	log    *slog.Logger
-	dialer peerdial.Dialer
-	server *grpc.Server
+	log      *slog.Logger
+	dialer   peerdial.Dialer
+	server   *grpc.Server
+	streamer events.Streamer
 }
 
 // NewServer creates a new proxy server instance.
@@ -157,9 +166,10 @@ func NewServer(cfg ServerConfig) (*Server, error) {
 	proto.RegisterProxyServiceServer(server, cfg.service)
 
 	return &Server{
-		log:    cfg.Log,
-		dialer: cfg.Dialer,
-		server: server,
+		log:      cfg.Log,
+		dialer:   cfg.Dialer,
+		server:   server,
+		streamer: cfg.Streamer,
 	}, nil
 }
 
