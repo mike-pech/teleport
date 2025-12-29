@@ -30,7 +30,7 @@ import (
 
 // IsRecordAtProxy returns true if recording is sync or async at proxy.
 func IsRecordAtProxy(mode string) bool {
-	return mode == types.RecordAtProxy || mode == types.RecordAtProxySync || mode == types.RecordProxyPipe
+	return mode == types.RecordAtProxy || mode == types.RecordAtProxySync
 }
 
 // IsRecordSync returns true if recording is sync for proxy or node.

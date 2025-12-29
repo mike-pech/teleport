@@ -346,7 +346,10 @@ func (s *Service) ProxySSH(stream transportv1pb.TransportService_ProxySSHServer)
 	// send back the cluster details to alert the other side that
 	// the connection has been established
 	if err := stream.Send(&transportv1pb.ProxySSHResponse{
-		Details: &transportv1pb.ClusterDetails{FipsEnabled: s.cfg.FIPS},
+		Details: &transportv1pb.ClusterDetails{
+			FipsEnabled: s.cfg.FIPS,
+			ProxyAddr:   targetAddr.Addr, // Processed by the Node for session affinity with session joining
+		},
 	}); err != nil {
 		return trace.Wrap(err, "failed sending cluster details ")
 	}

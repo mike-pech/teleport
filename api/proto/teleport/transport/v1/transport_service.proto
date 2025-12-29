@@ -132,6 +132,7 @@ message GetClusterDetailsResponse {
 message ClusterDetails {
   // If the cluster is running in FIPS mode
   bool fips_enabled = 1;
+  string proxy_addr = 2;
 }
 
 // Request message for a proxied Windows desktop session.

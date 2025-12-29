@@ -530,9 +530,11 @@ func (s *Server) HandleConnection(conn net.Conn) {
 		defer s.ingressReporter.AuthenticatedConnectionClosed(s.ingressService, conn)
 	}
 
+	var proxyAffinityAddr string
 	certType := "unknown"
 	if sconn.Permissions != nil {
 		certType = sconn.Permissions.Extensions[utils.ExtIntCertType]
+		proxyAffinityAddr = sconn.Permissions.Extensions["ProxyAddr"]
 	}
 
 	if certType == utils.ExtIntCertTypeUser {
@@ -572,6 +574,7 @@ func (s *Server) HandleConnection(conn net.Conn) {
 	// connection handling, and is therefore orthogonal to the role of ConnectionContext.
 	ctx, ccx := NewConnectionContext(context.Background(), conn, sconn, SetConnectionContextClock(s.clock))
 	defer ccx.Close()
+	ccx.ProxyAffinityAddress = proxyAffinityAddr
 
 	if s.newConnHandler != nil {
 		// if newConnHandler was set, then we have additional setup work

@@ -78,6 +78,9 @@ type ConnectionContext struct {
 	UserCreatedByTeleport bool
 
 	clock clockwork.Clock
+
+	// ProxyAffinityAddress is used for Session Affinity when session joining through multiple proxies
+	ProxyAffinityAddress string
 }
 
 type ConnectionContextOption func(c *ConnectionContext)

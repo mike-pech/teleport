@@ -32,6 +32,7 @@ import (
 	"os"
 	"os/user"
 	"runtime"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -2249,6 +2250,14 @@ func (s *Server) handleProxyJump(ctx context.Context, ccx *sshutils.ConnectionCo
 			s.writeStderr(ctx, ch, "Failed to request agent")
 			return
 		}
+	} else if recConfig.GetMode() == types.RecordProxyPipe {
+		host, portString, err := net.SplitHostPort(ccx.ProxyAffinityAddress)
+		port, err := strconv.ParseUint(portString, 10, 16)
+		if err != nil {
+			return
+		}
+		req.Host = host
+		req.Port = uint32(port)
 	}
 
 	netConfig, err := s.GetAccessPoint().GetClusterNetworkingConfig(ctx)
