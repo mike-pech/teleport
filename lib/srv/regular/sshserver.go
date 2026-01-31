@@ -2254,6 +2254,8 @@ func (s *Server) handleProxyJump(ctx context.Context, ccx *sshutils.ConnectionCo
 		host, portString, err := net.SplitHostPort(ccx.ProxyAffinityAddress)
 		port, err := strconv.ParseUint(portString, 10, 16)
 		if err != nil {
+			s.logger.WarnContext(ctx, "Failed to receive proxy address for recording", "error", err)
+			s.writeStderr(ctx, ch, "Failed to receive proxy address")
 			return
 		}
 		req.Host = host
